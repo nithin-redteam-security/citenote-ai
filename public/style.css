@@ -326,3 +326,7 @@ h1{font-size:22px} h2{font-size:17px;text-transform:none;letter-spacing:0;color:
 /* Short screens: side panels scroll inside themselves (page never scrolls) */
 .panel:not(.panel-chat){overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .chat-form textarea{overflow-y:hidden}
+.md-h{margin:14px 0 6px;line-height:1.35}
+.md-p{margin:6px 0;line-height:1.6}
+.md-list{margin:6px 0 10px;padding-left:22px;line-height:1.6}
+.note-content{white-space:normal}

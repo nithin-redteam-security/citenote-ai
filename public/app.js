@@ -241,7 +241,28 @@ $('#urlBtn').addEventListener('click', () => {
 });
 
 /* ---------- chat ---------- */
-function renderAnswerHtml(msg) {
+
+/* Clean content only: no [1]/[1,2] numbers, no raw #/** markdown */
+function cleanMd(text) {
+  let t = String(text || '').replace(/\s*\[\d+(?:\s*[-,]\s*\d+)*\]/g, '');
+  const lines = t.split(/\n/); let out = '', list = null;
+  const inline = x => esc(x).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  const closeList = () => { if (list) { out += list === 'ol' ? '</ol>' : '</ul>'; list = null; } };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { closeList(); continue; }
+    const h = line.match(/^(#{1,6})\s+(.*)/);
+    if (h) { closeList(); const lvl = Math.min(h[1].length + 2, 6); out += `<h${lvl} class="md-h">${inline(h[2])}</h${lvl}>`; continue; }
+    const ol = line.match(/^\d+[.)]\s+(.*)/);
+    const ul = line.match(/^[-*•]\s+(.*)/);
+    if (ol) { if (list !== 'ol') { closeList(); out += '<ol class="md-list">'; list = 'ol'; } out += `<li>${inline(ol[1])}</li>`; continue; }
+    if (ul) { if (list !== 'ul') { closeList(); out += '<ul class="md-list">'; list = 'ul'; } out += `<li>${inline(ul[1])}</li>`; continue; }
+    closeList(); out += `<p class="md-p">${inline(line)}</p>`;
+  }
+  closeList(); return out;
+}
+function renderAnswerHtml(msg) { return cleanMd(msg.content); }
+function renderAnswerHtmlOld(msg) {
   let html = esc(msg.content);
   // light markdown: **bold**
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -348,7 +369,7 @@ function openNote(noteId) {
   const isAudio = note.kind === 'audio-script';
   openModal(note.title, `
     <p class="muted small-text">${note.mode === 'gemini' ? 'Written by Gemini from your selected sources.' : 'Extractive, source-based — Gemini not connected.'}</p>
-    <div class="note-content" id="noteContent">${esc(note.content)}</div>
+    <div class="note-content" id="noteContent">${cleanMd(note.content)}</div>
     <div class="modal-actions">
       <button class="btn primary" id="noteDownload" type="button">Download .md</button>
       ${isAudio ? '<button class="btn" id="notePlay" type="button">▶ Play audio</button><button class="btn" id="noteStop" type="button">■ Stop</button>' : ''}
