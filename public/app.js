@@ -245,12 +245,8 @@ function renderAnswerHtml(msg) {
   let html = esc(msg.content);
   // light markdown: **bold**
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  // citation buttons [n] that map to stored passages
-  const cites = msg.citations || [];
-  html = html.replace(/\[(\d+)\]/g, (m, n) => {
-    const c = cites.find(x => x.index === Number(n));
-    return c ? `<button type="button" class="cite" data-cite="${esc(msg.id)}:${n}" title="See passage from ${esc(c.sourceTitle)}">${n}</button>` : m;
-  });
+  // Hide citation numbers like [1] / [1, 2] — user wants clean answers.
+  html = html.replace(/\s*\[\d+(?:\s*[-,]\s*\d+)*\]/g, '');
   return html;
 }
 function renderChats(smoothScroll) {
