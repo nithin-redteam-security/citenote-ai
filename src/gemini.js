@@ -1,6 +1,6 @@
 'use strict';
 // Gemini REST API (generateContent). Key goes in x-goog-api-key header, never logged.
-const MODEL = () => (process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim();
+const MODEL = () => (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
 async function geminiGenerate(apiKey, prompt, opts = {}) {

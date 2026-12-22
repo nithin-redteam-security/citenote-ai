@@ -12,7 +12,7 @@ services:
       - key: APP_NAME
         value: CiteNote AI
       - key: GEMINI_MODEL
-        value: gemini-3.8-flash
+        value: gemini-2.5-flash
       # Set both of these in the Render dashboard (Environment tab).
       # sync: false = Render prompts for the value; it is never in the repo.
       # APP_SECRET: long random string encrypting users' Gemini keys.
