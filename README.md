@@ -1,5 +1,7 @@
 # CiteNote AI
 
+**🚀 Live app: https://citenote-ai.onrender.com**
+
 A real, full-stack, source-grounded notebook research web app — inspired by
 Gemini Notebook (formerly NotebookLM), built from scratch. **Not affiliated
 with Google.**
