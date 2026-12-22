@@ -533,7 +533,7 @@ async function loadGuide() {
     const g = await api(`/api/notebooks/${state.currentId}/guide`);
     if (g.summary) {
       box.innerHTML = `<h4>Notebook summary <span class="muted">(extractive, from selected sources)</span></h4>
-        <p style="margin:0 0 8px">${esc(g.summary)}</p>
+        <div style="margin:0 0 8px">${cleanMd(g.summary)}</div>
         <div>${g.topics.map(t => `<span class="topic-chip">${esc(t)}</span>`).join('')}</div>`;
       box.classList.remove('hidden');
     } else box.classList.add('hidden');
@@ -552,7 +552,7 @@ async function openSourceGuide(sourceId) {
     const g = await api(`/api/notebooks/${state.currentId}/sources/${sourceId}/guide`);
     openModal('Source guide — ' + g.title, `
       <p class="muted small-text">Extractive guide built directly from this source.</p>
-      <h4>Summary</h4><p>${esc(g.summary || 'No summary available.')}</p>
+      <h4>Summary</h4><div>${cleanMd(g.summary || 'No summary available.')}</div>
       <h4>Key topics</h4><div>${g.topics.map(t => `<span class="topic-chip">${esc(t)}</span>`).join('')}</div>
       <h4>Suggested questions</h4>
       <div class="suggested-box" style="margin:0">${g.suggestedQuestions.map(q => `<button type="button" class="suggested-q guide-q">${esc(q)}</button>`).join('')}</div>`);
@@ -628,7 +628,7 @@ function openStructuredNote(note) {
   if (note.kind === 'data-table' && d.rows) return openDataTable(note, d);
   if (note.kind === 'timeline' && d.events) return openTimeline(note, d.events);
   // fallback: plain content
-  openModal(note.title, modeLine(note) + `<div class="note-content">${esc(note.content)}</div>` + noteActionsHtml(note));
+  openModal(note.title, modeLine(note) + `<div class="note-content">${cleanMd(note.content)}</div>` + noteActionsHtml(note));
   wireNoteActions(note);
 }
 
@@ -1050,7 +1050,7 @@ async function renderPublicView(token) {
       <h3>Sources (${data.sources.length})</h3>
       ${data.sources.map(s => `<div class="share-row"><span><span class="kind-tag">${esc(s.kind)}</span>${esc(s.title)}</span><span class="muted">${Math.max(1, Math.round(s.char_count / 1000))}k chars</span></div>`).join('') || '<p class="muted">No sources.</p>'}
       <h3 style="margin-top:26px">Notes (${data.notes.length})</h3>
-      ${data.notes.map(n => `<article class="guide-box" style="margin:0 0 14px"><h4>${esc(n.title)}</h4><div class="note-content">${esc(n.content)}</div></article>`).join('') || '<p class="muted">No notes.</p>'}
+      ${data.notes.map(n => `<article class="guide-box" style="margin:0 0 14px"><h4>${esc(n.title)}</h4><div class="note-content">${cleanMd(n.content)}</div></article>`).join('') || '<p class="muted">No notes.</p>'}
       <p><a href="/">Open CiteNote AI →</a></p>`;
   } catch (e) {
     view.innerHTML = `<div class="empty big-empty"><h3>Link unavailable</h3><p>${esc(e.message)}</p><p><a href="/">Open CiteNote AI →</a></p></div>`;
