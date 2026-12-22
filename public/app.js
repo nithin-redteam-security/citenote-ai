@@ -4,7 +4,17 @@ const state = { user: null, notebooks: [], currentId: null, current: null, usage
 let authMode = 'login';
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('hidden'), 3400); }
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden');
+  requestAnimationFrame(() => t.classList.add('show'));
+  clearTimeout(t._h);
+  t._h = setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.classList.add('hidden'), 260); }, 3400);
+}
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function scrollChat(smooth) {
+  const sc = $('#chatScroll');
+  sc.scrollTo({ top: sc.scrollHeight, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' });
+}
 async function api(path, opts = {}) {
   const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
   const data = await res.json().catch(() => ({}));
@@ -17,9 +27,10 @@ function fmtDate(iso) { try { return new Date(iso).toLocaleDateString(undefined,
 function openModal(title, bodyHtml) {
   $('#modalTitle').textContent = title;
   $('#modalBody').innerHTML = bodyHtml;
-  $('#modalBackdrop').classList.remove('hidden');
+  const bd = $('#modalBackdrop'); bd.classList.remove('hidden');
+  requestAnimationFrame(() => bd.classList.add('show'));
 }
-function closeModal() { $('#modalBackdrop').classList.add('hidden'); stopSpeech(); }
+function closeModal() { const bd = $('#modalBackdrop'); bd.classList.remove('show'); bd.classList.add('hidden'); stopSpeech(); }
 $('#modalClose').addEventListener('click', closeModal);
 $('#modalBackdrop').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
 
@@ -37,7 +48,7 @@ $('#tabLogin').addEventListener('click', () => setAuthMode('login'));
 $('#tabRegister').addEventListener('click', () => setAuthMode('register'));
 $('#authForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const btn = $('#authSubmit'); btn.disabled = true;
+  const btn = $('#authSubmit'); btn.disabled = true; btn.classList.add('loading');
   try {
     const payload = { email: $('#authEmail').value, password: $('#authPassword').value, name: $('#authName').value };
     const data = await api('/api/auth/' + authMode, { method: 'POST', body: JSON.stringify(payload) });
@@ -45,7 +56,7 @@ $('#authForm').addEventListener('submit', async e => {
     await enterApp();
   } catch (err) {
     const el = $('#authError'); el.textContent = err.message; el.classList.remove('hidden');
-  } finally { btn.disabled = false; }
+  } finally { btn.disabled = false; btn.classList.remove('loading'); }
 });
 $('#logoutBtn').addEventListener('click', async () => {
   try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
@@ -71,6 +82,10 @@ async function refreshGeminiBadge() {
 
 /* ---------- notebooks ---------- */
 async function loadNotebooks(selectId) {
+  if (!state.notebooks.length) {
+    $('#notebookList').innerHTML = '<li class="skeleton-item" aria-hidden="true"></li><li class="skeleton-item" aria-hidden="true"></li><li class="skeleton-item" aria-hidden="true"></li>';
+    $('#noNotebooks').classList.add('hidden');
+  }
   const { notebooks } = await api('/api/notebooks');
   state.notebooks = notebooks;
   renderNotebookList();
@@ -172,7 +187,7 @@ function renderChatHint() {
     ? 'Add your first source on the left (upload, paste, or URL).'
     : sel ? `${sel} source${sel === 1 ? '' : 's'} selected for chat.` : 'No sources are ticked — tick at least one source to ask questions.';
 }
-function sourceStatus(msg) { const el = $('#sourceStatus'); el.textContent = msg || ''; el.classList.toggle('hidden', !msg); }
+function sourceStatus(msg) { const el = $('#sourceStatus'); el.textContent = msg || ''; el.classList.toggle('hidden', !msg); el.classList.toggle('spinner-line', !!msg); }
 
 $('#fileInput').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = '';
@@ -230,11 +245,11 @@ function renderAnswerHtml(msg) {
   });
   return html;
 }
-function renderChats() {
+function renderChats(smoothScroll) {
   const box = $('#chatMessages');
   $('#chatEmpty').classList.toggle('hidden', state.chats.length > 0);
-  box.innerHTML = state.chats.map(m => `
-    <div class="msg ${m.role}">
+  box.innerHTML = state.chats.map((m, i) => `
+    <div class="msg ${m.role}${smoothScroll && i >= state.chats.length - 2 ? ' msg-in' : ''}">
       ${m.role === 'assistant' ? `<div class="mode-tag">${m.mode === 'gemini' ? 'Gemini · grounded in your sources' : 'Source search — Gemini not connected'}</div>` : ''}
       <div class="bubble">${m.role === 'assistant' ? renderAnswerHtml(m) : esc(m.content)}</div>
       ${m.role === 'assistant' ? `<div class="msg-actions"><button type="button" data-copy="${m.id}">Copy</button><button type="button" data-savenote="${m.id}">Save to note</button></div>` : ''}
@@ -256,22 +271,36 @@ function renderChats() {
     if (!c) return;
     openModal(`[${c.index}] ${c.sourceTitle}`, `<p class="muted">Exact passage used for this citation:</p><div class="passage-box">${esc(c.passage)}</div>`);
   }));
-  const sc = $('#chatScroll'); sc.scrollTop = sc.scrollHeight;
+  scrollChat(smoothScroll);
 }
 $('#chatForm').addEventListener('submit', async e => {
   e.preventDefault();
   const q = $('#chatInput').value.trim();
   if (!q) return;
   if (!state.currentId) { toast('Create a notebook first'); return; }
-  const btn = $('#chatSend'); btn.disabled = true; btn.textContent = 'Thinking…';
-  $('#chatInput').value = '';
+  const btn = $('#chatSend'); btn.disabled = true; btn.classList.add('loading'); btn.textContent = 'Thinking…';
+  const input = $('#chatInput'); input.value = ''; autoGrowChat(); syncSendBtn();
+  $('#chatEmpty').classList.add('hidden');
+  const pending = document.createElement('div');
+  pending.innerHTML = `<div class="msg user msg-in"><div class="bubble">${esc(q)}</div></div>
+    <div class="msg assistant msg-in" id="typingMsg"><div class="bubble typing-bubble" aria-label="AI is thinking"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>`;
+  $('#chatMessages').appendChild(pending);
+  scrollChat(true);
   try {
     const data = await api(`/api/notebooks/${state.currentId}/chat`, { method: 'POST', body: JSON.stringify({ question: q }) });
     state.chats.push(data.userMessage, data.message);
-    renderChats();
-  } catch (err) { toast(err.message); $('#chatInput').value = q; }
-  finally { btn.disabled = false; btn.textContent = 'Ask'; }
+    renderChats(true);
+  } catch (err) { pending.remove(); renderChats(); toast(err.message); input.value = q; autoGrowChat(); }
+  finally { btn.classList.remove('loading'); btn.textContent = 'Ask'; syncSendBtn(); input.focus(); }
 });
+function autoGrowChat() {
+  const input = $('#chatInput');
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+}
+function syncSendBtn() { $('#chatSend').disabled = !$('#chatInput').value.trim(); }
+$('#chatInput').addEventListener('input', () => { autoGrowChat(); syncSendBtn(); });
+autoGrowChat(); syncSendBtn();
 $('#chatInput').addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#chatForm').requestSubmit(); }
 });
@@ -297,7 +326,7 @@ async function generateStudio(kind, extra) {
   const st = $('#studioStatus');
   document.querySelectorAll('.studio-btn').forEach(b => b.disabled = true);
   st.textContent = state.gemini.connected ? 'Generating with Gemini…' : 'Building extractive note from your sources…';
-  st.classList.remove('hidden');
+  st.classList.remove('hidden'); st.classList.add('spinner-line');
   try {
     const { note } = await api(`/api/notebooks/${state.currentId}/studio`, { method: 'POST', body: JSON.stringify({ kind, ...extra }) });
     state.notes.unshift(note); renderNotes(); st.classList.add('hidden');
