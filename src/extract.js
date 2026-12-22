@@ -96,6 +96,12 @@ async function fetchYouTubeCaptions(videoId) {
   const lines = [...xml.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)].map(x => decode(x[1].replace(/<[^>]+>/g, ''))).filter(Boolean);
   const text = lines.join(' ').replace(/\s+/g, ' ').trim();
   if (text.length < 50) throw new Error('Captions for this YouTube video were empty');
+  // Some caption tracks return repeated outro fragments instead of the real
+  // transcript. Detect low vocabulary diversity and let caller fall back.
+  const words = text.toLowerCase().match(/[a-z0-9']+/g) || [];
+  if (words.length > 200 && new Set(words).size / words.length < 0.08) {
+    throw new Error('Captions for this YouTube video were incomplete');
+  }
   return { title: decode(title), text };
 }
 
