@@ -300,7 +300,24 @@ function createApp(opts = {}) {
     try {
       const ytId = X.youtubeId(url);
       if (ytId) {
-        const { title, text } = await X.fetchYouTubeCaptions(ytId);
+        let title, text;
+        try {
+          ({ title, text } = await X.fetchYouTubeCaptions(ytId));
+        } catch (capErr) {
+          // YouTube often blocks caption scraping from cloud IPs. Fall back to
+          // Gemini's native YouTube understanding to transcribe the video.
+          const { key } = await getGeminiKey(req.user.id);
+          if (!key) throw capErr;
+          const watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
+          const out = await geminiGenerateParts(key, [
+            { fileData: { fileUri: watchUrl } },
+            { text: 'Transcribe this YouTube video as completely as you can. First line exactly: TITLE: <video title>. Then a detailed transcript of everything spoken, in the original language, organised with [mm:ss] timestamps at least every minute. If parts are music or silence, note that briefly. Do not summarise instead of transcribing, and do not invent content that is not in the video.' },
+          ], { timeoutMs: 240000 });
+          const m = out.match(/^TITLE:\s*(.+)$/m);
+          title = m ? m[1].trim().slice(0, 200) : 'YouTube video';
+          text = out.replace(/^TITLE:.*$/m, '').trim();
+          if (text.length < 50) throw new Error('Gemini could not extract content from that YouTube video. It may be private, age-restricted, or too long.');
+        }
         return res.status(201).json({ source: await addSource(req, nb, { title, kind: 'youtube', origin: url, text }) });
       }
       const g = X.googleDocExport(url);
