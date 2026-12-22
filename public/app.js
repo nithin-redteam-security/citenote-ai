@@ -248,7 +248,9 @@ function cleanMd(text) {
     .replace(/\s*\[\d+(?:\s*[-,]\s*\d+)*\]/g, '')
     .replace(/([a-zA-Z)\]])\s+\d{1,2}(?:\s*,\s*\d{1,2})*(?=\.(?:\s|$))/g, '$1')
     .replace(/([a-zA-Z)\]])\s+\d{1,2}(?:\s*,\s*\d{1,2})*(?=\s*\n)/g, '$1')
-    .replace(/`([^`]+)`/g, '$1');
+    .replace(/\s*\[\d{1,2}:\d{2}(?::\d{2})?\]/g, '')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/:(?=[A-Z])/g, ': ');
   const lines = t.split(/\n/); let out = '', list = null;
   const inline = x => esc(x).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
   const closeList = () => { if (list) { out += list === 'ol' ? '</ol>' : '</ul>'; list = null; } };
