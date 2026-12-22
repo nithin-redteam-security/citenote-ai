@@ -45,12 +45,15 @@ function chunkText(text, size = 900, overlap = 150) {
   for (const p of paras) {
     if (p.length <= size) units.push(p);
     else {
-      const sentences = p.match(/[^.!?\n]+[.!?]+["')\]]*\s*|\S[^.!?\n]*$/g) || [p];
+      // Word-window split: sentence regexes drop text when lines have no
+      // punctuation (e.g. timestamped YouTube transcripts).
+      const words = p.replace(/\n+/g, ' ').split(/\s+/).filter(Boolean);
       let buf = '';
-      for (const s of sentences) {
-        if ((buf + s).length > size && buf) { units.push(buf.trim()); buf = s; }
-        else buf += s;
-        while (buf.length > size) { units.push(buf.slice(0, size).trim()); buf = buf.slice(size - overlap); }
+      for (const w of words) {
+        if ((buf + ' ' + w).length > size && buf) {
+          units.push(buf.trim());
+          buf = buf.slice(-overlap).split(/\s+/).slice(1).join(' ') + ' ' + w;
+        } else buf = buf ? buf + ' ' + w : w;
       }
       if (buf.trim()) units.push(buf.trim());
     }
