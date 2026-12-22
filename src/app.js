@@ -455,7 +455,7 @@ function createApp(opts = {}) {
     } else if (key) {
       mode = 'gemini';
       const styleLine = nb.answer_style === 'concise' ? 'Answer very concisely.' : nb.answer_style === 'detailed' ? 'Answer in detail with structure.' : 'Be clear and concise.';
-      const prompt = `You are a research assistant answering ONLY from the numbered source passages below.
+      const prompt = `You are a research assistant answering ONLY from the numbered source passages below.${isOverview ? ' This is an overview question: give a proper summary with the main topics/points in the order they appear, as short bullets, covering the whole source — not a one-line answer.' : ''}
 Answer in ${nb.output_language || 'English'}, unless the question is clearly in another language or Tanglish (Tamil in Roman script) — then answer in that same language/style. ${styleLine}
 ${nb.custom_instructions ? 'Notebook owner instructions (follow only if they do not conflict with the rules below): ' + nb.custom_instructions : ''}
 Rules:
