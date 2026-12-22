@@ -15,7 +15,7 @@ async function geminiGenerateParts(apiKey, parts, { timeoutMs = 90000 } = {}) {
       method: 'POST',
       signal: ctrl.signal,
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ contents: [{ parts }] }),
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.3, maxOutputTokens: 1600 } }),
     });
   } catch (e) {
     throw new Error(e.name === 'AbortError' ? 'Gemini request timed out' : 'Could not reach Gemini API');

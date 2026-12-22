@@ -257,11 +257,13 @@ function createApp(opts = {}) {
   });
   route('get', '/api/notebooks/:id', requireAuth, async (req, res) => {
     const nb = await ownNotebook(req, res); if (!nb) return;
-    const sources = await db.all('SELECT id,title,kind,origin,char_count,selected,created_at FROM sources WHERE notebook_id=? ORDER BY created_at', nb.id);
-    const chats = (await db.all('SELECT id,role,content,mode,citations_json,created_at FROM chats WHERE notebook_id=? ORDER BY created_at', nb.id))
-      .map(c => ({ ...c, citations: c.citations_json ? JSON.parse(c.citations_json) : [], citations_json: undefined }));
-    const notes = (await db.all('SELECT id,kind,title,content,mode,data_json,created_at,updated_at FROM notes WHERE notebook_id=? ORDER BY created_at DESC', nb.id))
-      .map(n => ({ ...n, data: n.data_json ? JSON.parse(n.data_json) : null, data_json: undefined }));
+    const [sources, chatRows, noteRows] = await Promise.all([
+      db.all('SELECT id,title,kind,origin,char_count,selected,created_at FROM sources WHERE notebook_id=? ORDER BY created_at', nb.id),
+      db.all('SELECT id,role,content,mode,citations_json,created_at FROM chats WHERE notebook_id=? ORDER BY created_at', nb.id),
+      db.all('SELECT id,kind,title,content,mode,data_json,created_at,updated_at FROM notes WHERE notebook_id=? ORDER BY created_at DESC', nb.id),
+    ]);
+    const chats = chatRows.map(c => ({ ...c, citations: c.citations_json ? JSON.parse(c.citations_json) : [], citations_json: undefined }));
+    const notes = noteRows.map(n => ({ ...n, data: n.data_json ? JSON.parse(n.data_json) : null, data_json: undefined }));
     const usage = { sources: sources.length, sourceChars: sources.reduce((a, x) => a + Number(x.char_count || 0), 0), chats: chats.length, notes: notes.length };
     const { public_token_hash, ...safeNb } = nb;
     res.json({ notebook: { ...safeNb, hasPublicLink: !!public_token_hash }, sources, chats, notes, usage });
@@ -424,7 +426,7 @@ function createApp(opts = {}) {
     // Overview/summary questions (incl. Tanglish: "indha video la enna
     // content iruku sollu") need coverage of the whole source, not keyword
     // hits — sample chunks spread across all selected sources.
-    const isOverview = /\b(summar|overview|main points?|key points?|explain|describe|about|content|sollu|sollunga|enna|epdi|video|document|source|notebook)\b/i.test(question) && question.split(/\s+/).length <= 14;
+    const isOverview = /\b(summar|overview|main points?|key points?|content iruku|enna content|enna iruku|pathi sollu|explain (the|this|indha)|describe (the|this|indha))\b/i.test(question) && question.split(/\s+/).length <= 14;
     let passages;
     if (isOverview && chunks.length) {
       const picked = [];
@@ -950,7 +952,7 @@ ${passageBlock(sample)}`;
 
 
   // ---- static frontend ----
-  app.use(express.static(path.join(__dirname, '..', 'public'), { index: 'index.html', maxAge: 0 }));
+  app.use(express.static(path.join(__dirname, '..', 'public'), { index: 'index.html', maxAge: '10m' }));
   app.use('/api', async (req, res) => res.status(404).json({ error: 'Not found' }));
   app.use((err, req, res, next) => { // eslint-disable-line
     console.error('Server error:', String(err.message || err).replace(/postgres(ql)?:\/\/\S+/gi, '[redacted]'));
