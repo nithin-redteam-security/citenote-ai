@@ -421,8 +421,12 @@ function createApp(opts = {}) {
     return passages.map((p, i) => ({ index: i + 1, sourceId: p.source_id, sourceTitle: p.source_title, chunkId: p.chunk_id, passage: p.text }));
   }
   function passageBlock(passages) {
-    return passages.map((p, i) => `[${i + 1}] (Source: ${p.source_title})\n${p.text}`).join('\n\n---\n\n');
+    // Cap each passage: fewer input tokens = faster answers + less quota burn.
+    return passages.map((p, i) => `[${i + 1}] (Source: ${p.source_title})\n${String(p.text).slice(0, 750)}`).join('\n\n---\n\n');
   }
+  const friendlyGeminiError = e => /quota|rate|429/i.test(e.message || '')
+    ? 'AI is busy right now (free-tier limit for this minute) — please ask again in a few seconds'
+    : 'AI could not answer just now — please try again';
 
   // ---- chat ----
   route('post', '/api/notebooks/:id/chat', requireAuth, rateLimit('chat', 60, 15 * 60 * 1000), async (req, res) => {
@@ -480,7 +484,7 @@ QUESTION: ${question}`;
       try { answer = await geminiGenerate(key, prompt); }
       catch (e) {
         mode = 'source-search';
-        answer = `Gemini could not answer (${e.message}). Showing the most relevant passages from your sources instead:\n\n` +
+        answer = `${friendlyGeminiError(e)}. Showing the most relevant passages from your sources instead:\n\n` +
           passages.map((p, i) => `**[${i + 1}] ${p.source_title}**\n${p.text}`).join('\n\n');
       }
     } else {
@@ -560,7 +564,7 @@ ${passageBlock(sample)}`;
       try { content = await geminiGenerate(key, prompt); }
       catch (e) {
         mode = 'extractive';
-        content = extractiveNote(kind, nb, chunks) + `\n> Note: Gemini generation failed (${e.message}), so this extractive version was saved instead.\n`;
+        content = extractiveNote(kind, nb, chunks) + `\n> Note: ${friendlyGeminiError(e)}, so this extractive version was saved instead.\n`;
       }
     } else {
       mode = 'extractive';

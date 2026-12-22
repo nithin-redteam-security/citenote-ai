@@ -6,7 +6,22 @@ const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 async function geminiGenerate(apiKey, prompt, opts = {}) {
   return geminiGenerateParts(apiKey, [{ text: prompt }], opts);
 }
-async function geminiGenerateParts(apiKey, parts, { timeoutMs = 90000 } = {}) {
+async function geminiGenerateParts(apiKey, parts, opts = {}) {
+  try {
+    return await geminiGenerateOnce(apiKey, parts, opts);
+  } catch (e) {
+    // Free-tier per-minute quota: wait the suggested delay once and retry,
+    // so users see an answer instead of a raw quota error.
+    const m = /retry in ([\d.]+)s/i.exec(e.message || '');
+    if (/quota|rate|429/i.test(e.message || '') && m) {
+      const wait = Math.min(35000, Math.ceil(parseFloat(m[1]) * 1000) + 1000);
+      await new Promise(r => setTimeout(r, wait));
+      return geminiGenerateOnce(apiKey, parts, opts);
+    }
+    throw e;
+  }
+}
+async function geminiGenerateOnce(apiKey, parts, { timeoutMs = 90000 } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   let res;
