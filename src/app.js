@@ -107,12 +107,18 @@ function createApp(opts = {}) {
     await db.run('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)', U.sha256(token), userId, U.now(), expires.toISOString());
     res.set('Set-Cookie', `session=${token}; HttpOnly; SameSite=Lax; Path=/; Expires=${expires.toUTCString()}${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
   }
+  const sessionCache = new Map(); // tokenHash -> {user, until} (DB is cross-region; skip repeat lookups)
   async function requireAuth(req, res, next) {
     const token = parseCookies(req).session;
     if (!token) return res.status(401).json({ error: 'Not signed in' });
+    const hash = U.sha256(token);
+    const hit = sessionCache.get(hash);
+    if (hit && hit.until > Date.now()) { req.user = hit.user; req.sessionToken = token; return next(); }
     const row = await db.get(`SELECT u.id,u.email,u.name FROM sessions s JOIN users u ON u.id=s.user_id
-      WHERE s.token_hash=? AND s.expires_at>?`, U.sha256(token), U.now());
-    if (!row) return res.status(401).json({ error: 'Session expired — sign in again' });
+      WHERE s.token_hash=? AND s.expires_at>?`, hash, U.now());
+    if (!row) { sessionCache.delete(hash); return res.status(401).json({ error: 'Session expired — sign in again' }); }
+    if (sessionCache.size > 5000) sessionCache.clear();
+    sessionCache.set(hash, { user: row, until: Date.now() + 5 * 60 * 1000 });
     req.user = row; req.sessionToken = token;
     next();
   }
@@ -179,6 +185,7 @@ function createApp(opts = {}) {
     res.json({ user: { id: user.id, email: user.email, name: user.name } });
   });
   route('post', '/api/auth/logout', requireAuth, async (req, res) => {
+    sessionCache.delete(U.sha256(req.sessionToken));
     await db.run('DELETE FROM sessions WHERE token_hash=?', U.sha256(req.sessionToken));
     res.set('Set-Cookie', 'session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
     res.json({ ok: true });

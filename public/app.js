@@ -102,17 +102,25 @@ function renderEmptyNotebook() {
   $('#chatEmptyHint').textContent = 'Tap “+ New” to create your first notebook, then add sources.';
   renderNotes();
 }
-async function selectNotebook(id, keepPanel) {
-  state.currentId = id;
-  document.querySelectorAll('.notebook-item').forEach(el => el.classList.toggle('active', el.dataset.id === id));
-  const data = await api('/api/notebooks/' + id);
+const detailCache = new Map();
+function applyNotebookData(data) {
   state.sources = data.sources; state.chats = data.chats; state.notes = data.notes;
   state.current = data.notebook; state.usage = data.usage;
   $('#notebookTitle').textContent = (data.notebook.icon || '📓') + ' ' + data.notebook.title;
-  renderNotebookList();
-  loadGuide();
   $('#sourcesBlock').classList.remove('hidden');
   renderSources(); renderChats(); renderNotes();
+}
+async function selectNotebook(id, keepPanel) {
+  state.currentId = id;
+  document.querySelectorAll('.notebook-item').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+  const cached = detailCache.get(id);
+  if (cached) applyNotebookData(cached); // instant paint, refresh below
+  const data = await api('/api/notebooks/' + id);
+  detailCache.set(id, data);
+  if (state.currentId !== id) return;
+  applyNotebookData(data);
+  renderNotebookList();
+  loadGuide();
   if (!keepPanel && window.innerWidth <= 1020) showPanel('chat');
 }
 $('#newNotebookBtn').addEventListener('click', async () => {
