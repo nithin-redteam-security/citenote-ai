@@ -323,3 +323,6 @@ h1{font-size:22px} h2{font-size:17px;text-transform:none;letter-spacing:0;color:
   .topbar .btn{min-height:44px;padding:8px 10px;font-size:14.5px}
   .brand{font-size:17px}
 }
+/* Short screens: side panels scroll inside themselves (page never scrolls) */
+.panel:not(.panel-chat){overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.chat-form textarea{overflow-y:hidden}
