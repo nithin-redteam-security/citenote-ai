@@ -330,3 +330,5 @@ h1{font-size:22px} h2{font-size:17px;text-transform:none;letter-spacing:0;color:
 .md-p{margin:6px 0;line-height:1.6}
 .md-list{margin:6px 0 10px;padding-left:22px;line-height:1.6}
 .note-content{white-space:normal}
+.md-list li{margin:8px 0}
+.bubble .md-p:first-child,.note-content .md-p:first-child{margin-top:0}

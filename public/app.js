@@ -244,7 +244,11 @@ $('#urlBtn').addEventListener('click', () => {
 
 /* Clean content only: no [1]/[1,2] numbers, no raw #/** markdown */
 function cleanMd(text) {
-  let t = String(text || '').replace(/\s*\[\d+(?:\s*[-,]\s*\d+)*\]/g, '');
+  let t = String(text || '')
+    .replace(/\s*\[\d+(?:\s*[-,]\s*\d+)*\]/g, '')
+    .replace(/([a-zA-Z)\]])\s+\d{1,2}(?:\s*,\s*\d{1,2})*(?=\.(?:\s|$))/g, '$1')
+    .replace(/([a-zA-Z)\]])\s+\d{1,2}(?:\s*,\s*\d{1,2})*(?=\s*\n)/g, '$1')
+    .replace(/`([^`]+)`/g, '$1');
   const lines = t.split(/\n/); let out = '', list = null;
   const inline = x => esc(x).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
   const closeList = () => { if (list) { out += list === 'ol' ? '</ol>' : '</ul>'; list = null; } };
