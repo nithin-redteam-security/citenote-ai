@@ -13,8 +13,8 @@ async function geminiGenerateParts(apiKey, parts, opts = {}) {
     // Free-tier per-minute quota: wait the suggested delay once and retry,
     // so users see an answer instead of a raw quota error.
     const m = /retry in ([\d.]+)s/i.exec(e.message || '');
-    if (/quota|rate|429/i.test(e.message || '') && m) {
-      const wait = Math.min(35000, Math.ceil(parseFloat(m[1]) * 1000) + 1000);
+    if (/quota|rate|429|503|high demand|overloaded|unavailable/i.test(e.message || '')) {
+      const wait = m ? Math.min(35000, Math.ceil(parseFloat(m[1]) * 1000) + 1000) : 8000;
       await new Promise(r => setTimeout(r, wait));
       return geminiGenerateOnce(apiKey, parts, opts);
     }
