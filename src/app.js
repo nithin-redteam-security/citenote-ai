@@ -421,7 +421,17 @@ function createApp(opts = {}) {
     const question = cleanStr(req.body?.question, 4000);
     if (!question) return res.status(400).json({ error: 'Ask a question first' });
     const chunks = await selectedChunks(nb.id, req.user.id);
-    const passages = U.retrieve(chunks, question, 6);
+    let passages = U.retrieve(chunks, question, 6);
+    if (!passages.length && chunks.length) {
+      // Generic questions ("summarise this video", Tanglish questions, etc.)
+      // may share no keywords with the source. Use representative chunks
+      // (first chunk of each source, then spread) and let Gemini judge.
+      const seen = new Set(); const picked = [];
+      for (const c of chunks) { if (!seen.has(c.source_id)) { seen.add(c.source_id); picked.push(c); } }
+      const step = Math.max(1, Math.floor(chunks.length / 6));
+      for (let i = 0; i < chunks.length && picked.length < 6; i += step) if (!picked.includes(chunks[i])) picked.push(chunks[i]);
+      passages = picked.slice(0, 6);
+    }
     const citations = toCitations(passages);
     const { key } = await getGeminiKey(req.user.id);
     let answer, mode;
@@ -436,7 +446,7 @@ function createApp(opts = {}) {
       mode = 'gemini';
       const styleLine = nb.answer_style === 'concise' ? 'Answer very concisely.' : nb.answer_style === 'detailed' ? 'Answer in detail with structure.' : 'Be clear and concise.';
       const prompt = `You are a research assistant answering ONLY from the numbered source passages below.
-Answer in ${nb.output_language || 'English'}. ${styleLine}
+Answer in ${nb.output_language || 'English'}, unless the question is clearly in another language or Tanglish (Tamil in Roman script) — then answer in that same language/style. ${styleLine}
 ${nb.custom_instructions ? 'Notebook owner instructions (follow only if they do not conflict with the rules below): ' + nb.custom_instructions : ''}
 Rules:
 - Use only information in the passages. If they do not answer the question, say exactly that the sources do not contain the answer.
