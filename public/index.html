@@ -15,19 +15,19 @@
 <section id="authView" class="auth-wrap hidden">
   <div class="auth-card">
     <div class="brand"><span class="logo">C</span><span data-appname>CiteNote AI</span></div>
-    <p class="auth-sub">Add your sources. Ask questions. Get answers with citations — only from your sources.</p>
+    <p class="auth-sub">📄 Add a file or video &nbsp;→&nbsp; 💬 Ask a question &nbsp;→&nbsp; ✅ Get an easy answer</p>
     <div class="auth-tabs">
-      <button id="tabLogin" class="auth-tab active" type="button">Sign in</button>
-      <button id="tabRegister" class="auth-tab" type="button">Create account</button>
+      <button id="tabLogin" class="auth-tab active" type="button">👋 Sign in</button>
+      <button id="tabRegister" class="auth-tab" type="button">➕ New account</button>
     </div>
     <form id="authForm">
       <label id="nameField" class="hidden">Name<input id="authName" type="text" autocomplete="name" maxlength="80"></label>
       <label>Email<input id="authEmail" type="email" required autocomplete="email"></label>
       <label>Password<input id="authPassword" type="password" required minlength="8" autocomplete="current-password"></label>
       <p id="authError" class="error hidden"></p>
-      <button class="btn primary big" type="submit" id="authSubmit">Sign in</button>
+      <button class="btn primary big" type="submit" id="authSubmit">👋 Sign in</button>
     </form>
-    <p class="auth-note">Your notebooks, sources and API key are private to your account. No demo data — you start with a clean, empty workspace.</p>
+    <p class="auth-note">🔒 Only you can see your notebooks.</p>
   </div>
 </section>
 
@@ -36,27 +36,27 @@
   <header class="topbar">
     <div class="brand"><span class="logo">C</span><span data-appname>CiteNote AI</span></div>
     <div class="topbar-right">
-      <span id="geminiBadge" class="badge warn" title="Open Settings to connect Gemini">Gemini not connected</span>
-      <button class="btn ghost" id="settingsBtn" type="button">Settings</button>
+      <span id="geminiBadge" class="badge warn" title="AI status">🤖 AI off</span>
+      <button class="btn ghost" id="settingsBtn" type="button">⚙️ Settings</button>
       <span id="userChip" class="user-chip"></span>
-      <button class="btn ghost" id="logoutBtn" type="button">Sign out</button>
+      <button class="btn ghost" id="logoutBtn" type="button">👋 Sign out</button>
     </div>
   </header>
 
   <nav class="mobile-tabs" aria-label="Panels">
-    <button type="button" data-panel="sources" class="mtab">Sources</button>
-    <button type="button" data-panel="chat" class="mtab active">Chat</button>
-    <button type="button" data-panel="studio" class="mtab">Studio</button>
+    <button type="button" data-panel="sources" class="mtab">📓 My books</button>
+    <button type="button" data-panel="chat" class="mtab active">💬 Ask</button>
+    <button type="button" data-panel="studio" class="mtab">✨ Make</button>
   </nav>
 
   <main class="layout">
     <!-- Left: notebooks + sources -->
     <aside class="panel panel-sources" id="panel-sources">
       <div class="panel-head">
-        <h2>Notebooks</h2>
-        <button class="btn primary small" id="newNotebookBtn" type="button">+ New</button>
+        <h2>📓 My notebooks</h2>
+        <button class="btn primary" id="newNotebookBtn" type="button">➕ New</button>
       </div>
-      <div class="dash-controls">
+      <details class="more-box"><summary>⋯ More options</summary><div class="dash-controls">
         <input id="nbSearch" type="text" placeholder="Search notebooks…" aria-label="Search notebooks">
         <div class="dash-row">
           <select id="nbSort" aria-label="Sort notebooks">
@@ -67,23 +67,23 @@
           </select>
         </div>
         <select id="nbCollection" aria-label="Collection"><option value="">All collections</option></select>
-      </div>
+      </div></details>
       <ul id="notebookList" class="notebook-list"></ul>
-      <div id="noNotebooks" class="empty hidden">No notebooks yet.<br>Create your first notebook to get started.</div>
+      <div id="noNotebooks" class="empty hidden">📓 No notebook yet.<br><b>Tap ➕ New</b> to make your first one!</div>
 
       <div id="sourcesBlock" class="hidden">
-        <div class="panel-head"><h2>Sources</h2><span id="sourceCount" class="muted"></span></div>
+        <div class="panel-head"><h2>📄 My files &amp; videos</h2><span id="sourceCount" class="muted"></span></div>
         <div class="add-source">
-          <label class="btn file-btn">Upload file (PDF, DOCX, PPTX, XLSX, ePub, image, audio…)
+          <label class="btn file-btn">📁 Add a file
             <input id="fileInput" type="file" accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.md,.epub,.png,.jpg,.jpeg,.webp,.gif,.mp3,.wav,.m4a,.ogg" hidden>
           </label>
-          <button class="btn" id="pasteBtn" type="button">Paste text</button>
-          <button class="btn" id="urlBtn" type="button">Add URL / YouTube / Google Doc</button>
-          <button class="btn discover-btn" id="discoverBtn" type="button">🔎 Discover sources (web research)</button>
+          <button class="btn" id="pasteBtn" type="button">📝 Paste text</button>
+          <button class="btn" id="urlBtn" type="button">🔗 Add link / YouTube video</button>
+          <button class="btn discover-btn" id="discoverBtn" type="button">🔎 Find on the web</button>
         </div>
         <p id="sourceStatus" class="status hidden"></p>
         <ul id="sourceList" class="source-list"></ul>
-        <div id="noSources" class="empty hidden">No sources yet. Upload a file, paste text, or add a web URL — answers will come only from these sources.</div>
+        <div id="noSources" class="empty hidden">👆 Add a file, text, link or video above.<br>Then ask a question!</div>
       </div>
     </aside>
 
@@ -91,18 +91,19 @@
     <section class="panel panel-chat" id="panel-chat">
       <div class="chat-head">
         <h1 id="notebookTitle">Select a notebook</h1>
-        <div class="chat-head-actions">
-          <button class="btn ghost small" id="nbSettingsBtn" type="button">Notebook settings</button>
-          <button class="btn ghost small" id="shareBtn" type="button">Share</button>
-          <button class="btn ghost small" id="exportBtn" type="button">Export .zip</button>
-          <button class="btn ghost small" id="clearChatBtn" type="button">Clear chat</button>
-          <button class="btn ghost small danger" id="deleteNotebookBtn" type="button">Delete</button>
-        </div>
+        <details class="more-box chat-more"><summary>⋯ More</summary><div class="chat-head-actions">
+          <button class="btn ghost small" id="nbSettingsBtn" type="button">⚙️ Notebook settings</button>
+          <button class="btn ghost small" id="shareBtn" type="button">👥 Share</button>
+          <button class="btn ghost small" id="exportBtn" type="button">⬇️ Download copy</button>
+          <button class="btn ghost small" id="clearChatBtn" type="button">🧹 Clear chat</button>
+          <button class="btn ghost small danger" id="deleteNotebookBtn" type="button">🗑 Delete notebook</button>
+        </div></details>
       </div>
       <div id="chatScroll" class="chat-scroll">
         <div id="chatEmpty" class="empty big-empty hidden">
-          <h3>Ask your sources anything</h3>
-          <p>Answers are grounded only in the ticked sources, with citations like [1] you can tap to see the exact passage.</p>
+          <h3>👋 Hello! Ask me anything</h3>
+          <div class="steps"><div class="step"><span>1</span>📓 Make a notebook</div><div class="step"><span>2</span>📄 Add a file or video</div><div class="step"><span>3</span>💬 Ask a question below</div></div>
+          <p class="muted">Tap a blue number like [1] in an answer to see where it came from.</p>
           <p id="chatEmptyHint" class="muted"></p>
         </div>
         <div id="guideBox" class="guide-box hidden"></div>
@@ -110,37 +111,37 @@
         <div id="chatMessages"></div>
       </div>
       <form id="chatForm" class="chat-form">
-        <textarea id="chatInput" rows="1" placeholder="Ask a question about your sources…" maxlength="4000" aria-label="Ask a question about your sources" autocomplete="off" enterkeyhint="send"></textarea>
-        <button class="btn primary" id="chatSend" type="submit" disabled>Ask</button>
+        <textarea id="chatInput" rows="1" placeholder="💬 Type your question here…" maxlength="4000" aria-label="Type your question" autocomplete="off" enterkeyhint="send"></textarea>
+        <button class="btn primary" id="chatSend" type="submit" disabled>💬 Ask</button>
       </form>
     </section>
 
     <!-- Right: studio -->
     <aside class="panel panel-studio" id="panel-studio">
-      <div class="panel-head"><h2>Studio</h2></div>
-      <p class="muted small-text">Turn your selected sources into saved notes.</p>
+      <div class="panel-head"><h2>✨ Make something</h2></div>
+      <p class="muted small-text">Tap one button. We make it for you!</p>
       <div class="studio-grid">
-        <button class="btn studio-btn" data-kind="summary" type="button">📄 Summary</button>
-        <button class="btn studio-btn" data-kind="study-guide" type="button">📚 Study Guide</button>
-        <button class="btn studio-btn" data-kind="faq" type="button">❓ FAQ</button>
-        <button class="btn studio-btn" data-kind="briefing" type="button">🗞 Briefing</button>
-        <button class="btn studio-btn" data-kind="custom-report" type="button">✍️ Custom Report</button>
-        <button class="btn studio-btn" data-kind="audio-script" type="button">🎧 Audio Overview</button>
-        <button class="btn studio-btn" data-kind="presentation" type="button">🎬 Video Overview*</button>
-        <button class="btn studio-btn" data-kind="mindmap" type="button">🧠 Mind Map</button>
+        <button class="btn studio-btn" data-kind="summary" type="button">📄 Easy summary</button>
+        <button class="btn studio-btn" data-kind="study-guide" type="button">📚 Study help</button>
+        <button class="btn studio-btn" data-kind="faq" type="button">❓ Questions &amp; answers</button>
+        <button class="btn studio-btn" data-kind="briefing" type="button">🗞 Short report</button>
+        <button class="btn studio-btn" data-kind="custom-report" type="button">✍️ My report</button>
+        <button class="btn studio-btn" data-kind="audio-script" type="button">🎧 Listen</button>
+        <button class="btn studio-btn" data-kind="presentation" type="button">🎬 Watch &amp; listen*</button>
+        <button class="btn studio-btn" data-kind="mindmap" type="button">🧠 Picture map</button>
         <button class="btn studio-btn" data-kind="flashcards" type="button">🃏 Flashcards</button>
         <button class="btn studio-btn" data-kind="quiz" type="button">🏆 Quiz</button>
         <button class="btn studio-btn" data-kind="infographic" type="button">📊 Infographic</button>
-        <button class="btn studio-btn" data-kind="slides" type="button">🖥 Slide Deck</button>
-        <button class="btn studio-btn" data-kind="data-table" type="button">🗂 Data Table</button>
+        <button class="btn studio-btn" data-kind="slides" type="button">🖥 Slides</button>
+        <button class="btn studio-btn" data-kind="data-table" type="button">🗂 Table</button>
         <button class="btn studio-btn" data-kind="timeline" type="button">⏳ Timeline</button>
       </div>
-      <p class="muted small-text">*Video Overview = narrated presentation mode (slides + voice), not an MP4 file.</p>
-      <button class="btn" id="manualNoteBtn" type="button" style="width:100%">+ Write a manual note</button>
+      <details class="more-box"><summary>⋯ What is Watch &amp; listen?</summary><p class="muted small-text">Slides with a voice reading them. It is not a video file.</p></details>
+      <button class="btn" id="manualNoteBtn" type="button" style="width:100%">✏️ Write my own note</button>
       <p id="studioStatus" class="status hidden"></p>
-      <div class="panel-head"><h2>Saved notes</h2></div>
+      <div class="panel-head"><h2>💾 My saved notes</h2></div>
       <ul id="noteList" class="note-list"></ul>
-      <div id="noNotes" class="empty hidden">No notes yet. Generate one above — it will be saved here.</div>
+      <div id="noNotes" class="empty hidden">✨ Tap a button above.<br>Your note will come here!</div>
     </aside>
   </main>
 </div>

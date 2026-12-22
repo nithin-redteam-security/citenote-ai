@@ -40,7 +40,7 @@ function setAuthMode(mode) {
   $('#tabLogin').classList.toggle('active', mode === 'login');
   $('#tabRegister').classList.toggle('active', mode === 'register');
   $('#nameField').classList.toggle('hidden', mode === 'login');
-  $('#authSubmit').textContent = mode === 'login' ? 'Sign in' : 'Create account';
+  $('#authSubmit').textContent = mode === 'login' ? '👋 Sign in' : '➕ Make my account';
   $('#authPassword').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
   $('#authError').classList.add('hidden');
 }
@@ -75,8 +75,8 @@ async function refreshGeminiBadge() {
     const me = await api('/api/auth/me');
     state.gemini = me.gemini;
     const b = $('#geminiBadge');
-    if (me.gemini.connected) { b.textContent = 'Gemini connected · ' + me.gemini.model; b.className = 'badge ok'; }
-    else { b.textContent = 'Gemini not connected — source search mode'; b.className = 'badge warn'; }
+    if (me.gemini.connected) { b.textContent = '🤖 AI ready'; b.className = 'badge ok'; }
+    else { b.textContent = '🤖 AI off'; b.className = 'badge warn'; }
   } catch {}
 }
 
@@ -95,11 +95,11 @@ async function loadNotebooks(selectId) {
 }
 function renderEmptyNotebook() {
   state.currentId = null; state.sources = []; state.notes = []; state.chats = [];
-  $('#notebookTitle').textContent = 'Create a notebook to begin';
+  $('#notebookTitle').textContent = '📓 Make your first notebook';
   $('#sourcesBlock').classList.add('hidden');
   $('#chatMessages').innerHTML = '';
   $('#chatEmpty').classList.remove('hidden');
-  $('#chatEmptyHint').textContent = 'Tap “+ New” to create your first notebook, then add sources.';
+  $('#chatEmptyHint').textContent = 'First tap ➕ New on the left.';
   renderNotes();
 }
 const detailCache = new Map();
@@ -129,7 +129,7 @@ $('#newNotebookBtn').addEventListener('click', async () => {
   try {
     const { notebook } = await api('/api/notebooks', { method: 'POST', body: JSON.stringify({ title }) });
     await loadNotebooks(notebook.id);
-    toast('Notebook created — now add sources');
+    toast('🎉 Notebook ready! Now add a file or video');
     if (window.innerWidth <= 1020) showPanel('sources');
   } catch (e) { toast(e.message); }
 });
@@ -192,8 +192,8 @@ function renderSources() {
 function renderChatHint() {
   const sel = state.sources.filter(s => s.selected).length;
   $('#chatEmptyHint').textContent = !state.sources.length
-    ? 'Add your first source on the left (upload, paste, or URL).'
-    : sel ? `${sel} source${sel === 1 ? '' : 's'} selected for chat.` : 'No sources are ticked — tick at least one source to ask questions.';
+    ? 'Step 2: add a file, link or video on the left. 👈'
+    : sel ? `✅ Ready! ${sel} file${sel === 1 ? '' : 's'} picked. Ask below 👇` : '☑️ Tick one file on the left, then ask.';
 }
 function sourceStatus(msg) { const el = $('#sourceStatus'); el.textContent = msg || ''; el.classList.toggle('hidden', !msg); el.classList.toggle('spinner-line', !!msg); }
 

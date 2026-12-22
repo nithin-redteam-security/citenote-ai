@@ -259,3 +259,67 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .chat-scroll{scroll-behavior:auto}
 }
+
+/* ===== Simple child-friendly + NO page scroll (chat scrolls only) ===== */
+html,body{height:100dvh;overflow:hidden;overscroll-behavior:none}
+body{font-size:16.5px}
+#appView{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#appView.hidden{display:none!important}
+.topbar{flex:none;flex-wrap:nowrap}
+.layout{flex:1;min-height:0;width:100%;align-items:stretch;overflow:hidden}
+.panel{height:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column;border-radius:20px}
+.panel-chat{height:100%;min-height:0}
+.chat-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.chat-form{flex:none}
+.auth-wrap{height:100dvh;min-height:0;overflow-y:auto}
+.public-wrap{height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+/* contained, subtle internal lists (page itself never scrolls) */
+#notebookList{overflow-y:auto;min-height:0;flex:0 1 auto;scrollbar-width:thin}
+#sourcesBlock{display:flex;flex-direction:column;min-height:0;flex:1}
+#sourcesBlock.hidden{display:none!important}
+#sourceList{overflow-y:auto;min-height:0;flex:1;scrollbar-width:thin}
+#noteList{overflow-y:auto;min-height:0;flex:1;scrollbar-width:thin}
+.studio-grid{flex:none}
+/* big, friendly, simple */
+h1{font-size:22px} h2{font-size:17px;text-transform:none;letter-spacing:0;color:var(--text)}
+.btn{border-radius:16px;padding:13px 16px;font-size:16px;font-weight:600;min-height:50px}
+.btn.small{min-height:44px;font-size:14.5px;padding:9px 13px}
+.btn.primary{font-size:17px}
+.add-source .btn{width:100%;text-align:center;font-size:16.5px;padding:15px}
+.file-btn{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700!important}
+#newNotebookBtn{min-width:104px}
+.notebook-item,.source-item,.note-item{border-radius:16px;padding:14px}
+.notebook-item .t,.source-item .t,.note-item .t{font-size:16.5px}
+.studio-btn{min-height:56px;font-size:15px;border-radius:16px;padding:10px 6px}
+.msg{font-size:16.5px}.msg .bubble{border-radius:20px;padding:15px 18px}
+#chatSend{min-height:54px;font-size:17px;border-radius:16px;padding:12px 22px}
+.chat-form textarea{min-height:54px;font-size:17px;border-radius:16px;padding:14px}
+.suggested-q{min-height:46px;font-size:15px;padding:10px 16px}
+.steps{display:flex;flex-direction:column;gap:10px;margin:16px auto;max-width:360px;text-align:left}
+.step{display:flex;align-items:center;gap:12px;background:var(--surface2);border-radius:16px;padding:13px 16px;font-weight:700;font-size:16.5px}
+.step span{width:32px;height:32px;flex:none;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.big-empty{margin:12px auto}
+.more-box{margin:4px 0 10px}
+.more-box>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--border);border-radius:999px;font-weight:700;color:var(--muted);background:var(--surface)}
+.more-box>summary::-webkit-details-marker{display:none}
+.more-box[open]>summary{color:var(--accent);border-color:var(--accent)}
+.more-box .dash-controls{margin-top:10px}
+.chat-more{margin:0;position:relative}
+.chat-more .chat-head-actions{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:8px;flex-direction:column;min-width:220px}
+.chat-more .chat-head-actions .btn{text-align:left;width:100%}
+.chat-head{flex:none;flex-wrap:nowrap}
+#notebookTitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:13.5px;padding:7px 12px}
+.auth-card{border-radius:26px}.auth-sub{font-size:16.5px;line-height:1.6}
+@media (max-width:1020px){
+  .topbar{order:1}.layout{order:2;padding:8px;min-height:0}
+  .mobile-tabs{order:3;position:static;flex:none}
+  .panel{display:none;height:100%}
+  .panel.mobile-active{display:flex;height:100%;min-height:0}
+  .panel-chat.mobile-active{display:flex;height:100%;min-height:0}
+  .chat-form{position:static;padding-bottom:10px}
+  .toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+  #geminiBadge{display:none}
+  .topbar .btn{min-height:44px;padding:8px 10px;font-size:14.5px}
+  .brand{font-size:17px}
+}
