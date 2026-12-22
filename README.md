@@ -118,7 +118,7 @@ when idle, so the first request after a while can take ~a minute.
 | `APP_NAME` | `CiteNote AI` | Display name (rename here) |
 | `APP_SECRET` | — (required in production) | Encrypts users' Gemini keys (AES-256-GCM) |
 | `GEMINI_API_KEY` | — | Optional server-wide fallback key |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model id |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model id |
 | `DATABASE_URL` | — | Production: Neon Postgres connection string (`postgresql://…?sslmode=require`). When set, Postgres is used |
 | `DATABASE_PATH` | `./data/citenote.db` | Local dev only: SQLite file path (used when `DATABASE_URL` is unset) |
 | `NODE_ENV` | — | Set `production` when deployed |
