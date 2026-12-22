@@ -1,0 +1,25 @@
+{
+  "name": "citenote-ai",
+  "version": "1.0.0",
+  "description": "CiteNote AI \u2014 source-grounded notebook research app",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/app.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.22.3",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
+    "multer": "^2.5.0",
+    "pdf-parse": "^2.4.5",
+    "pg": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

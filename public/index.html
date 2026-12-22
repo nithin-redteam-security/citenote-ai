@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CiteNote AI</title>
+<meta name="description" content="Source-grounded notebook research: add sources, ask questions, get cited answers.">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234f46e5'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EC%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ===== Auth screen ===== -->
+<section id="authView" class="auth-wrap hidden">
+  <div class="auth-card">
+    <div class="brand"><span class="logo">C</span><span data-appname>CiteNote AI</span></div>
+    <p class="auth-sub">Add your sources. Ask questions. Get answers with citations — only from your sources.</p>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="auth-tab active" type="button">Sign in</button>
+      <button id="tabRegister" class="auth-tab" type="button">Create account</button>
+    </div>
+    <form id="authForm">
+      <label id="nameField" class="hidden">Name<input id="authName" type="text" autocomplete="name" maxlength="80"></label>
+      <label>Email<input id="authEmail" type="email" required autocomplete="email"></label>
+      <label>Password<input id="authPassword" type="password" required minlength="8" autocomplete="current-password"></label>
+      <p id="authError" class="error hidden"></p>
+      <button class="btn primary big" type="submit" id="authSubmit">Sign in</button>
+    </form>
+    <p class="auth-note">Your notebooks, sources and API key are private to your account. No demo data — you start with a clean, empty workspace.</p>
+  </div>
+</section>
+
+<!-- ===== App ===== -->
+<div id="appView" class="hidden">
+  <header class="topbar">
+    <div class="brand"><span class="logo">C</span><span data-appname>CiteNote AI</span></div>
+    <div class="topbar-right">
+      <span id="geminiBadge" class="badge warn" title="Open Settings to connect Gemini">Gemini not connected</span>
+      <button class="btn ghost" id="settingsBtn" type="button">Settings</button>
+      <span id="userChip" class="user-chip"></span>
+      <button class="btn ghost" id="logoutBtn" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="mobile-tabs" aria-label="Panels">
+    <button type="button" data-panel="sources" class="mtab">Sources</button>
+    <button type="button" data-panel="chat" class="mtab active">Chat</button>
+    <button type="button" data-panel="studio" class="mtab">Studio</button>
+  </nav>
+
+  <main class="layout">
+    <!-- Left: notebooks + sources -->
+    <aside class="panel panel-sources" id="panel-sources">
+      <div class="panel-head">
+        <h2>Notebooks</h2>
+        <button class="btn primary small" id="newNotebookBtn" type="button">+ New</button>
+      </div>
+      <div class="dash-controls">
+        <input id="nbSearch" type="text" placeholder="Search notebooks…" aria-label="Search notebooks">
+        <div class="dash-row">
+          <select id="nbSort" aria-label="Sort notebooks">
+            <option value="recent">Most recent</option><option value="title">Title A–Z</option>
+          </select>
+          <select id="nbFilter" aria-label="Filter notebooks">
+            <option value="all">All notebooks</option><option value="mine">Mine</option><option value="shared">Shared with me</option>
+          </select>
+        </div>
+        <select id="nbCollection" aria-label="Collection"><option value="">All collections</option></select>
+      </div>
+      <ul id="notebookList" class="notebook-list"></ul>
+      <div id="noNotebooks" class="empty hidden">No notebooks yet.<br>Create your first notebook to get started.</div>
+
+      <div id="sourcesBlock" class="hidden">
+        <div class="panel-head"><h2>Sources</h2><span id="sourceCount" class="muted"></span></div>
+        <div class="add-source">
+          <label class="btn file-btn">Upload file (PDF, DOCX, PPTX, XLSX, ePub, image, audio…)
+            <input id="fileInput" type="file" accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.md,.epub,.png,.jpg,.jpeg,.webp,.gif,.mp3,.wav,.m4a,.ogg" hidden>
+          </label>
+          <button class="btn" id="pasteBtn" type="button">Paste text</button>
+          <button class="btn" id="urlBtn" type="button">Add URL / YouTube / Google Doc</button>
+          <button class="btn discover-btn" id="discoverBtn" type="button">🔎 Discover sources (web research)</button>
+        </div>
+        <p id="sourceStatus" class="status hidden"></p>
+        <ul id="sourceList" class="source-list"></ul>
+        <div id="noSources" class="empty hidden">No sources yet. Upload a file, paste text, or add a web URL — answers will come only from these sources.</div>
+      </div>
+    </aside>
+
+    <!-- Centre: chat -->
+    <section class="panel panel-chat" id="panel-chat">
+      <div class="chat-head">
+        <h1 id="notebookTitle">Select a notebook</h1>
+        <div class="chat-head-actions">
+          <button class="btn ghost small" id="nbSettingsBtn" type="button">Notebook settings</button>
+          <button class="btn ghost small" id="shareBtn" type="button">Share</button>
+          <button class="btn ghost small" id="exportBtn" type="button">Export .zip</button>
+          <button class="btn ghost small" id="clearChatBtn" type="button">Clear chat</button>
+          <button class="btn ghost small danger" id="deleteNotebookBtn" type="button">Delete</button>
+        </div>
+      </div>
+      <div id="chatScroll" class="chat-scroll">
+        <div id="chatEmpty" class="empty big-empty hidden">
+          <h3>Ask your sources anything</h3>
+          <p>Answers are grounded only in the ticked sources, with citations like [1] you can tap to see the exact passage.</p>
+          <p id="chatEmptyHint" class="muted"></p>
+        </div>
+        <div id="guideBox" class="guide-box hidden"></div>
+        <div id="suggestedBox" class="suggested-box hidden"></div>
+        <div id="chatMessages"></div>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <textarea id="chatInput" rows="2" placeholder="Ask a question about your sources…" maxlength="4000"></textarea>
+        <button class="btn primary" id="chatSend" type="submit">Ask</button>
+      </form>
+    </section>
+
+    <!-- Right: studio -->
+    <aside class="panel panel-studio" id="panel-studio">
+      <div class="panel-head"><h2>Studio</h2></div>
+      <p class="muted small-text">Turn your selected sources into saved notes.</p>
+      <div class="studio-grid">
+        <button class="btn studio-btn" data-kind="summary" type="button">📄 Summary</button>
+        <button class="btn studio-btn" data-kind="study-guide" type="button">📚 Study Guide</button>
+        <button class="btn studio-btn" data-kind="faq" type="button">❓ FAQ</button>
+        <button class="btn studio-btn" data-kind="briefing" type="button">🗞 Briefing</button>
+        <button class="btn studio-btn" data-kind="custom-report" type="button">✍️ Custom Report</button>
+        <button class="btn studio-btn" data-kind="audio-script" type="button">🎧 Audio Overview</button>
+        <button class="btn studio-btn" data-kind="presentation" type="button">🎬 Video Overview*</button>
+        <button class="btn studio-btn" data-kind="mindmap" type="button">🧠 Mind Map</button>
+        <button class="btn studio-btn" data-kind="flashcards" type="button">🃏 Flashcards</button>
+        <button class="btn studio-btn" data-kind="quiz" type="button">🏆 Quiz</button>
+        <button class="btn studio-btn" data-kind="infographic" type="button">📊 Infographic</button>
+        <button class="btn studio-btn" data-kind="slides" type="button">🖥 Slide Deck</button>
+        <button class="btn studio-btn" data-kind="data-table" type="button">🗂 Data Table</button>
+        <button class="btn studio-btn" data-kind="timeline" type="button">⏳ Timeline</button>
+      </div>
+      <p class="muted small-text">*Video Overview = narrated presentation mode (slides + voice), not an MP4 file.</p>
+      <button class="btn" id="manualNoteBtn" type="button" style="width:100%">+ Write a manual note</button>
+      <p id="studioStatus" class="status hidden"></p>
+      <div class="panel-head"><h2>Saved notes</h2></div>
+      <ul id="noteList" class="note-list"></ul>
+      <div id="noNotes" class="empty hidden">No notes yet. Generate one above — it will be saved here.</div>
+    </aside>
+  </main>
+</div>
+
+<!-- ===== Public read-only view ===== -->
+<section id="publicView" class="public-wrap hidden"></section>
+
+<!-- ===== Modals ===== -->
+<div id="modalBackdrop" class="modal-backdrop hidden">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 id="modalTitle"></h3><button class="btn ghost" id="modalClose" type="button" aria-label="Close">✕</button></div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/app.js"></script>
+</body>
+</html>

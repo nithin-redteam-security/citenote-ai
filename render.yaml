@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: citenote-ai
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_NAME
+        value: CiteNote AI
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      # Set both of these in the Render dashboard (Environment tab).
+      # sync: false = Render prompts for the value; it is never in the repo.
+      # APP_SECRET: long random string encrypting users' Gemini keys.
+      #   Generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+      - key: APP_SECRET
+        sync: false
+      # DATABASE_URL: Neon Postgres connection string
+      # (postgresql://...neon.tech/...?sslmode=require).
+      # Production data lives in Neon, NOT on Render's ephemeral disk —
+      # do not set DATABASE_PATH in production.
+      - key: DATABASE_URL
+        sync: false
+      # Optional: GEMINI_API_KEY for a server-wide fallback key. Otherwise
+      # each user saves their own free key in the app's Settings.
